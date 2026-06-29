@@ -47,31 +47,31 @@ INSTITUTIONS = {
     "Inter – Conta Corrente": {
         "color": INTER_GREEN, "status": "✅ Disponível",
         "formats": "CSV", "type": "conta",
-        "logo_url": "https://images.seeklogo.com/logo-png/31/1/banco-inter-logo-png_seeklogo-310367.png",
+        "logo_url": "banco-inter.png",
         "parser": "inter_conta",
     },
     "Mercado Pago – Cartão": {
         "color": MPAGO_BLUE, "status": "🔜 Em breve",
         "formats": "A definir", "type": "cartao",
-        "logo_url": "https://logo.clearbit.com/mercadopago.com.br",
+        "logo_url": "mercado-pago.png",
         "parser": "mpago_cartao",
     },
     "Itaú – Conta Corrente": {
         "color": ITAU_ORANGE, "status": "✅ Disponível",
         "formats": "PDF", "type": "conta",
-        "logo_url": "https://logos-world.net/wp-content/uploads/2024/03/Banco-Itau-Logo-New-500x281.png",
+        "logo_url": "itau.png",
         "parser": "itau_conta",
     },
     "Bradesco – Conta Corrente": {
         "color": BRADESCO_RED, "status": "🔜 Em breve",
         "formats": "A definir", "type": "conta",
-        "logo_url": "https://logo.clearbit.com/bradesco.com.br",
+        "logo_url": "bradesco.png",
         "parser": None,
     },
     "BTG Pactual – Conta": {
         "color": BTG_NAVY, "status": "🔜 Em breve",
         "formats": "A definir", "type": "conta",
-        "logo_url": "https://logo.clearbit.com/btgpactual.com",
+        "logo_url": "BTG.png",
         "parser": None,
     },
 }
@@ -872,26 +872,43 @@ class App(ctk.CTk):
         ctk.set_appearance_mode("light" if m == "dark" else "dark")
 
     def _get_logo(self, bank_name, size=(45, 45)):
-        """Baixa e faz cache das logos dos bancos para não travar a interface."""
+        """Baixa da web ou carrega arquivos locais e faz cache das logos dos bancos."""
         if not hasattr(self, "logo_cache"):
             self.logo_cache = {}
             
         if bank_name in self.logo_cache:
             return self.logo_cache[bank_name]
             
-        url = INSTITUTIONS[bank_name].get("logo_url")
-        if url:
+        source = INSTITUTIONS[bank_name].get("logo_url")
+        if source:
             try:
-                import urllib.request
                 from PIL import Image
-                req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
-                data = urllib.request.urlopen(req, timeout=3).read()
-                img = Image.open(io.BytesIO(data)).resize(size, Image.LANCZOS)
+                import io
+                
+                # 1. Se for um link da web (URL)
+                if source.startswith("http://") or source.startswith("https://"):
+                    import urllib.request
+                    req = urllib.request.Request(source, headers={"User-Agent":"Mozilla/5.0"})
+                    data = urllib.request.urlopen(req, timeout=3).read()
+                    img = Image.open(io.BytesIO(data))
+                
+                # 2. Se for um arquivo local (ex: "banco-inter.png")
+                else:
+                    import os
+                    if not os.path.exists(source):
+                        print(f"Aviso: Arquivo de imagem local não encontrado -> {source}")
+                        return None
+                    img = Image.open(source)
+
+                # Redimensiona e converte para CustomTkinter
+                img = img.resize(size, Image.LANCZOS)
                 ctk_img = ctk.CTkImage(img, size=size)
                 self.logo_cache[bank_name] = ctk_img
                 return ctk_img
+                
             except Exception as e:
-                print(f"Erro ao carregar logo: {e}")
+                print(f"Erro ao processar logo '{source}': {e}")
+                
         return None
 
     def _build_import_page(self):

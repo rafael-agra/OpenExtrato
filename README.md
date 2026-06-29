@@ -18,9 +18,10 @@ Chega de perder horas formatando textos, removendo o "R$" manualmente ou consert
 | Banco / Instituição | Formato Suportado | Status | Observação |
 | :--- | :---: | :---: | :--- |
 | **Banco Inter** (Conta Corrente) | `.csv` | ✅ Funcionando | Identifica datas, descrições e valores automaticamente. |
+| **Banco Inter** (Cartão) | `.pdf` | ✅ Funcionando |
 | **Itaú** (Conta Corrente) | `.pdf` | ✅ Funcionando | Lê o layout de tabela quebrada (com `|`) do Itaú. |
 | **Mercado Pago** (Cartão) | `.pdf` | 🔜 Em breve | (Leitor experimental incluso no código) |
-| **Bradesco** (Conta Corrente) | A definir | 🔜 Em breve | Em desenvolvimento |
+| **Bradesco** (Conta Corrente) | `.csv` | ✅ Funcionando| Em desenvolvimento |
 | **BTG Pactual** (Conta) | A definir | 🔜 Em breve | Em desenvolvimento |
 
 ## 🛠️ Tecnologias Utilizadas
